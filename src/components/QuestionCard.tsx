@@ -108,6 +108,7 @@ export function QuestionCard({
     >
       <div className="q-card-head">
         <div className="q-badge-group q-drag-handle" title="Sırayı değiştirmek için sürükleyin veya Yukarı/Aşağı düğmelerini kullanın">
+          <span aria-hidden="true" style={{ fontSize: '0.75rem', opacity: 0.6, letterSpacing: '-1px' }}>⋮⋮</span>
           <span className="q-num tabular-nums">S{num}</span>
           <span className="q-type-tag">{QUESTION_TYPE_LABELS[question.type]}</span>
         </div>
