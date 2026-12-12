@@ -1,10 +1,17 @@
 # BozkırEdu Sınav Stüdyosu
 
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-111111?style=flat-square)](./LICENSE)
+[![PWA: Çevrimdışı](https://img.shields.io/badge/PWA-%C3%87evrimd%C4%B1%C5%9F%C4%B1-111111?style=flat-square)](https://sinav.bozkiredu.org/)
+[![Başlangıç JS: < 60 kB gzip](https://img.shields.io/badge/Ba%C5%9Flang%C4%B1%C3%A7%20JS-%3C%2060%20kB%20gzip-111111?style=flat-square)](./scripts/check-budget.mjs)
+[![Testler: 21/21 Vitest](https://img.shields.io/badge/Testler-21%2F21%20Vitest-111111?style=flat-square)](./src/__tests__/App.test.tsx)
+
 Ortaokul ve lise öğretmenleri (5-12. sınıf) için geliştirilmiş ücretsiz, reklamsız, sunucusuz ve çevrimdışı çalışan A/B gruplu yazılı sınav, değerlendirme rubriği ve A4 optik form hazırlayıcısı.
 
 - **Adres:** https://sinav.bozkiredu.org/
 - **Geliştirici:** Deniz Çınar Güven (BozkırAI / BozkırEdu)
 - **Lisans:** MIT
+
+![BozkırEdu Sınav Stüdyosu Demo (960x540)](./docs/assets/demo.gif)
 
 ## Neler yapar?
 
