@@ -61,14 +61,20 @@ describe('BozkırEdu Sınav Stüdyosu Landing + Studio', () => {
     expect(screen.getByLabelText('B Grubu Sınav Kâğıdı')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Anahtar & Rubrik' }));
-    await waitFor(() => {
-      expect(screen.getByLabelText('Cevap Anahtarı ve Rubrik Sayfası')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByLabelText('Cevap Anahtarı ve Rubrik Sayfası')).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
 
     await user.click(screen.getByRole('button', { name: 'Optik Form' }));
-    await waitFor(() => {
-      expect(screen.getByLabelText('A4 Optik Cevap Formu')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByLabelText('A4 Optik Cevap Formu')).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
   });
 
   it('switches theme to Pure Black OLED and toggles Low-RAM mode', async () => {

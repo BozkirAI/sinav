@@ -110,6 +110,8 @@ export function StudioWorkspace({
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -250,6 +252,24 @@ export function StudioWorkspace({
       const next = [...d.questions];
       const [item] = next.splice(index, 1);
       next.splice(target, 0, item);
+      return { ...d, questions: next };
+    });
+  };
+
+  const handleReorderQuestions = (fromIndex: number, toIndex: number) => {
+    updateActiveDraft((d) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= d.questions.length ||
+        toIndex >= d.questions.length ||
+        fromIndex === toIndex
+      ) {
+        return d;
+      }
+      const next = [...d.questions];
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, item);
       return { ...d, questions: next };
     });
   };
@@ -464,9 +484,18 @@ export function StudioWorkspace({
                   total={activeDraft.questions.length}
                   onUpdate={(updated) => handleUpdateQuestion(idx, updated)}
                   onMove={(dir) => handleMoveQuestion(idx, dir)}
+                  onReorder={handleReorderQuestions}
                   onDuplicate={() => handleDuplicateQuestion(idx)}
                   onSaveToBank={() => handleSaveToBank(question)}
                   onDelete={() => handleDeleteQuestion(idx)}
+                  isDragging={dragIndex === idx}
+                  isDragOver={dragOverIndex === idx && dragIndex !== idx}
+                  onDragStartIndex={setDragIndex}
+                  onDragOverIndex={setDragOverIndex}
+                  onDragEnd={() => {
+                    setDragIndex(null);
+                    setDragOverIndex(null);
+                  }}
                 />
               ))}
             </ol>

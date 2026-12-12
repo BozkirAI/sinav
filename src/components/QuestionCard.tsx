@@ -7,9 +7,15 @@ interface QuestionCardProps {
   total: number;
   onUpdate: (updated: Question) => void;
   onMove: (direction: -1 | 1) => void;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
   onDuplicate: () => void;
   onSaveToBank: () => void;
   onDelete: () => void;
+  isDragging?: boolean;
+  isDragOver?: boolean;
+  onDragStartIndex?: (index: number) => void;
+  onDragOverIndex?: (index: number) => void;
+  onDragEnd?: () => void;
 }
 
 export function QuestionCard({
@@ -18,9 +24,15 @@ export function QuestionCard({
   total,
   onUpdate,
   onMove,
+  onReorder,
   onDuplicate,
   onSaveToBank,
   onDelete,
+  isDragging = false,
+  isDragOver = false,
+  onDragStartIndex,
+  onDragOverIndex,
+  onDragEnd,
 }: QuestionCardProps) {
   const num = index + 1;
 
@@ -63,9 +75,39 @@ export function QuestionCard({
   };
 
   return (
-    <li className="q-card">
+    <li
+      className={`q-card${isDragging ? ' is-dragging' : ''}${isDragOver ? ' is-drag-over' : ''}`}
+      draggable={Boolean(onReorder)}
+      onDragStart={(e) => {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(index));
+        onDragStartIndex?.(index);
+      }}
+      onDragOver={(e) => {
+        if (!onReorder) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        onDragOverIndex?.(index);
+      }}
+      onDrop={(e) => {
+        if (!onReorder) return;
+        e.preventDefault();
+        const fromRaw = e.dataTransfer.getData('text/plain');
+        const fromIdx = Number(fromRaw);
+        if (Number.isInteger(fromIdx) && fromIdx !== index) {
+          onReorder(fromIdx, index);
+        }
+        onDragEnd?.();
+      }}
+      onDragEnd={() => onDragEnd?.()}
+    >
       <div className="q-card-head">
-        <div className="q-badge-group">
+        <div className="q-badge-group q-drag-handle" title="Sırayı değiştirmek için sürükleyin veya Yukarı/Aşağı düğmelerini kullanın">
           <span className="q-num tabular-nums">S{num}</span>
           <span className="q-type-tag">{QUESTION_TYPE_LABELS[question.type]}</span>
         </div>
