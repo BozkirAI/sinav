@@ -1347,6 +1347,7 @@ main:focus-visible {
 .app-shell {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--surface-page);
@@ -1440,7 +1441,8 @@ main:focus-visible {
 .workspace {
   display: grid;
   grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
-  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0%;
   min-height: 0;
   overflow: hidden;
 }
@@ -1449,12 +1451,13 @@ main:focus-visible {
   background: var(--surface-page);
   border-inline-end: 1px solid var(--border-hairline);
   padding: 16px;
+  height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  min-height: 0;
 }
 
 .preview-pane {
@@ -1463,7 +1466,9 @@ main:focus-visible {
   background-size: 20px 20px;
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -1729,9 +1734,9 @@ main:focus-visible {
 }
 
 .preview-scroll {
-  flex: 1;
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1992,6 +1997,7 @@ main:focus-visible {
 
   .workspace {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
     overflow: visible;
   }
 
@@ -2005,10 +2011,17 @@ main:focus-visible {
 
   .editor-pane {
     border-inline-end: 0;
+    height: auto;
     overflow-y: visible;
   }
 
+  .preview-pane {
+    height: auto;
+    overflow: visible;
+  }
+
   .preview-scroll {
+    overflow-y: visible;
     padding: 12px;
   }
 }
