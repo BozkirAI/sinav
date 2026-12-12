@@ -1,0 +1,314 @@
+import type { Question, RubricItem } from '../domain/types';
+import { createId, OPTION_LETTERS, QUESTION_TYPE_LABELS } from '../domain/scoring';
+
+interface QuestionCardProps {
+  question: Question;
+  index: number;
+  total: number;
+  onUpdate: (updated: Question) => void;
+  onMove: (direction: -1 | 1) => void;
+  onDuplicate: () => void;
+  onSaveToBank: () => void;
+  onDelete: () => void;
+}
+
+export function QuestionCard({
+  question,
+  index,
+  total,
+  onUpdate,
+  onMove,
+  onDuplicate,
+  onSaveToBank,
+  onDelete,
+}: QuestionCardProps) {
+  const num = index + 1;
+
+  const updateOption = (optIndex: number, value: string) => {
+    const next = [...(question.options ?? ['', '', '', ''])];
+    next[optIndex] = value;
+    onUpdate({ ...question, options: next });
+  };
+
+  const toggleOptionCount = (target: 4 | 5) => {
+    const current = [...(question.options ?? ['', '', '', ''])];
+    if (target === 5 && current.length < 5) {
+      current.push('');
+      onUpdate({ ...question, options: current });
+    } else if (target === 4 && current.length > 4) {
+      const trimmed = current.slice(0, 4);
+      const nextCorrect = Math.min(question.correctOptionIndex ?? 0, 3);
+      onUpdate({ ...question, options: trimmed, correctOptionIndex: nextCorrect });
+    }
+  };
+
+  const updateRubricItem = (rubricId: string, patch: Partial<RubricItem>) => {
+    const next = (question.rubric ?? []).map((item) =>
+      item.id === rubricId ? { ...item, ...patch } : item,
+    );
+    onUpdate({ ...question, rubric: next });
+  };
+
+  const addRubricItem = () => {
+    const next = [
+      ...(question.rubric ?? []),
+      { id: createId('rub'), criterion: '', points: 5 },
+    ];
+    onUpdate({ ...question, rubric: next });
+  };
+
+  const removeRubricItem = (rubricId: string) => {
+    const next = (question.rubric ?? []).filter((item) => item.id !== rubricId);
+    onUpdate({ ...question, rubric: next });
+  };
+
+  return (
+    <li className="q-card">
+      <div className="q-card-head">
+        <div className="q-badge-group">
+          <span className="q-num tabular-nums">S{num}</span>
+          <span className="q-type-tag">{QUESTION_TYPE_LABELS[question.type]}</span>
+        </div>
+
+        <div className="q-actions">
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => onMove(-1)}
+            disabled={index === 0}
+            aria-label={`${num}. soruyu yukarı taşı`}
+            title="Yukarı taşı"
+          >
+            Yukarı
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => onMove(1)}
+            disabled={index === total - 1}
+            aria-label={`${num}. soruyu aşağı taşı`}
+            title="Aşağı taşı"
+          >
+            Aşağı
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={onDuplicate}
+            aria-label={`${num}. soruyu çoğalt`}
+          >
+            Çoğalt
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={onSaveToBank}
+            aria-label={`${num}. soruyu havuza kaydet`}
+          >
+            Havuza Ekle
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-danger"
+            onClick={onDelete}
+            aria-label={`${num}. soruyu sil`}
+          >
+            Sil
+          </button>
+        </div>
+      </div>
+
+      <div className="q-meta-row">
+        <div className="field">
+          <label htmlFor={`q-pts-${question.id}`} className="field-label">Puan</label>
+          <input
+            id={`q-pts-${question.id}`}
+            className="input"
+            type="number"
+            min={1}
+            max={100}
+            value={question.points}
+            onChange={(e) => onUpdate({ ...question, points: Math.max(0, Number(e.target.value) || 0) })}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`q-out-${question.id}`} className="field-label">Kazanım Kodu (isteğe bağlı)</label>
+          <input
+            id={`q-out-${question.id}`}
+            name={`outcome-${question.id}`}
+            className="input"
+            type="text"
+            spellCheck={false}
+            autoComplete="off"
+            value={question.outcomeCode ?? ''}
+            onChange={(e) => onUpdate({ ...question, outcomeCode: e.target.value })}
+            placeholder="MAT.9.1.2"
+          />
+        </div>
+      </div>
+
+      <div className="field">
+        <label htmlFor={`q-text-${question.id}`} className="field-label">Soru Metni</label>
+        <textarea
+          id={`q-text-${question.id}`}
+          className="textarea"
+          value={question.text}
+          onChange={(e) => onUpdate({ ...question, text: e.target.value })}
+          placeholder="Soru metnini buraya yazın…"
+        />
+      </div>
+
+      {question.type === 'multiple-choice' && (
+        <div className="options-editor">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <span className="field-label">Şıklar (doğru şıkkı harfe tıklayarak seçin)</span>
+            <div className="segmented" role="group" aria-label={`${num}. soru şık sayısı`}>
+              <button
+                type="button"
+                aria-pressed={(question.options?.length ?? 4) === 4}
+                onClick={() => toggleOptionCount(4)}
+              >
+                4 Şık
+              </button>
+              <button
+                type="button"
+                aria-pressed={(question.options?.length ?? 4) === 5}
+                onClick={() => toggleOptionCount(5)}
+              >
+                5 Şık
+              </button>
+            </div>
+          </div>
+
+          {(question.options ?? ['', '', '', '']).map((opt, optIdx) => {
+            const letter = OPTION_LETTERS[optIdx];
+            const isCorrect = (question.correctOptionIndex ?? 0) === optIdx;
+            return (
+              <div key={letter} className="option-row">
+                <button
+                  type="button"
+                  className={`option-letter-btn${isCorrect ? ' is-correct' : ''}`}
+                  aria-pressed={isCorrect}
+                  aria-label={`${num}. soru için ${letter} şıkkını doğru cevap yap`}
+                  title={isCorrect ? 'Doğru cevap' : 'Doğru cevap olarak işaretle'}
+                  onClick={() => onUpdate({ ...question, correctOptionIndex: optIdx })}
+                >
+                  {letter}
+                </button>
+                <input
+                  className="input"
+                  type="text"
+                  aria-label={`${num}. soru ${letter} şıkkı`}
+                  value={opt}
+                  onChange={(e) => updateOption(optIdx, e.target.value)}
+                  placeholder={`${letter} şıkkı metni`}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {question.type === 'true-false' && (
+        <div className="field">
+          <span className="field-label">Doğru Yanıt</span>
+          <div className="segmented" role="group" aria-label={`${num}. soru doğru yanlış yanıtı`}>
+            <button
+              type="button"
+              aria-pressed={question.correctBoolean !== false}
+              onClick={() => onUpdate({ ...question, correctBoolean: true })}
+            >
+              Doğru (D)
+            </button>
+            <button
+              type="button"
+              aria-pressed={question.correctBoolean === false}
+              onClick={() => onUpdate({ ...question, correctBoolean: false })}
+            >
+              Yanlış (Y)
+            </button>
+          </div>
+        </div>
+      )}
+
+      {question.type === 'fill-blank' && (
+        <div className="field">
+          <label htmlFor={`q-blank-${question.id}`} className="field-label">Boşluğa Gelecek Doğru İfade</label>
+          <input
+            id={`q-blank-${question.id}`}
+            className="input"
+            type="text"
+            value={question.blankAnswer ?? ''}
+            onChange={(e) => onUpdate({ ...question, blankAnswer: e.target.value })}
+            placeholder="Örn. mutlak değeri"
+          />
+        </div>
+      )}
+
+      {question.type === 'open-ended' && (
+        <div className="rubric-editor">
+          <div className="form-grid-2">
+            <div className="field">
+              <label htmlFor={`q-lines-${question.id}`} className="field-label">Yazma Çizgisi Sayısı</label>
+              <input
+                id={`q-lines-${question.id}`}
+                className="input"
+                type="number"
+                min={2}
+                max={12}
+                value={question.answerLines ?? 4}
+                onChange={(e) =>
+                  onUpdate({
+                    ...question,
+                    answerLines: Math.min(12, Math.max(2, Number(e.target.value) || 4)),
+                  })
+                }
+              />
+            </div>
+            <div className="field" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-sm" onClick={addRubricItem}>
+                + Rubrik Ölçütü Ekle
+              </button>
+            </div>
+          </div>
+
+          <span className="field-label tabular-nums">
+            Adım Adım Puanlama Rubriği (Rubrik toplamı:{' '}
+            {(question.rubric ?? []).reduce((s, r) => s + (Number(r.points) || 0), 0)} / {question.points} puan)
+          </span>
+
+          {(question.rubric ?? []).map((item, rIdx) => (
+            <div key={item.id} className="rubric-row">
+              <input
+                className="input"
+                type="text"
+                aria-label={`${num}. soru ${rIdx + 1}. rubrik ölçütü`}
+                value={item.criterion}
+                onChange={(e) => updateRubricItem(item.id, { criterion: e.target.value })}
+                placeholder="Ölçüt açıklaması"
+              />
+              <input
+                className="input"
+                type="number"
+                min={0}
+                max={100}
+                aria-label={`${num}. soru ${rIdx + 1}. rubrik puanı`}
+                value={item.points}
+                onChange={(e) => updateRubricItem(item.id, { points: Math.max(0, Number(e.target.value) || 0) })}
+              />
+              <button
+                type="button"
+                className="btn btn-icon btn-ghost"
+                onClick={() => removeRubricItem(item.id)}
+                aria-label={`${rIdx + 1}. rubrik ölçütünü kaldır`}
+                title="Ölçütü kaldır"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}

@@ -1,0 +1,25 @@
+{
+  "name": "BozkırEdu Sınav Stüdyosu",
+  "short_name": "BozkırEdu Sınav",
+  "description": "Ortaokul ve lise öğretmenleri için çevrimdışı A/B gruplu yazılı sınav, rubrik ve optik form hazırlayıcı.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/bozkiredu-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

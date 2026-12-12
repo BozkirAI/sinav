@@ -1,0 +1,123 @@
+import type { ExamDraft, RenderedExamGroup } from '../domain/types';
+import { OPTION_LETTERS } from '../domain/scoring';
+
+interface ExamSheetProps {
+  draft: ExamDraft;
+  renderedGroup: RenderedExamGroup;
+  pageBreakBefore?: boolean;
+}
+
+const TR_DATE_FORMATTER = new Intl.DateTimeFormat('tr-TR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+function formatDateTr(isoDate: string): string {
+  if (!isoDate) return '… / … / 202…';
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return TR_DATE_FORMATTER.format(parsed);
+}
+
+export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: ExamSheetProps) {
+  const { header, layout } = draft;
+
+  return (
+    <article
+      className={`a4-sheet font-${layout.fontFamily}${pageBreakBefore ? ' a4-page-break' : ''}`}
+      aria-label={`${renderedGroup.group} Grubu Sınav Kâğıdı`}
+    >
+      <header className="a4-header">
+        <div className="a4-header-center">
+          <p className="a4-school">{header.schoolName || 'OKUL ADI'}</p>
+          <p className="a4-exam-title">
+            {header.academicYear} EĞİTİM-ÖĞRETİM YILI {header.grade}. SINIF {(header.subject || 'DERS').toLocaleUpperCase('tr-TR')} DERSİ {header.examTitle.toLocaleUpperCase('tr-TR')}
+          </p>
+          <p className="a4-header-meta tabular-nums">
+            Tarih: {formatDateTr(header.date)} | Süre: {header.durationMinutes}&nbsp;dk
+            {header.teacherName ? ` | ${header.teacherName}` : ''}
+          </p>
+        </div>
+        <div className="a4-group-stamp" aria-label={`${renderedGroup.group} Grubu`}>
+          <span className="a4-group-letter">{renderedGroup.group}</span>
+          <span className="a4-group-label">GRUBU</span>
+        </div>
+      </header>
+
+      {header.showStudentBox && (
+        <div className="a4-student-box">
+          <div className="a4-student-cell">
+            <strong>Adı Soyadı:</strong>
+          </div>
+          <div className="a4-student-cell">
+            <strong>Sınıf / Şube:</strong>
+          </div>
+          <div className="a4-student-cell">
+            <strong>Okul No:</strong>
+          </div>
+          <div className="a4-student-cell">
+            <strong>Puan:</strong>
+          </div>
+        </div>
+      )}
+
+      {header.instructions?.trim() && (
+        <div className="a4-instructions">{header.instructions}</div>
+      )}
+
+      <div className={`a4-questions-grid${layout.columns === 2 ? ' two-col' : ''}`}>
+        {renderedGroup.items.length === 0 ? (
+          <p>Henüz soru eklenmedi. Sol panelden soru ekleyerek sınav kâğıdını oluşturabilirsiniz.</p>
+        ) : (
+          renderedGroup.items.map(({ displayNumber, question }) => (
+            <div key={`${renderedGroup.group}_${question.id}`} className="a4-question">
+              <div className="a4-q-head">
+                <p className="a4-q-stem">
+                  <span className="a4-q-num tabular-nums">{displayNumber}.</span>
+                  {question.text || '(Soru metni boş)'}
+                  {question.outcomeCode?.trim() && (
+                    <span className="a4-q-outcome" translate="no">
+                      [{question.outcomeCode.trim()}]
+                    </span>
+                  )}
+                </p>
+                <span className="a4-q-pts tabular-nums">({question.points}p)</span>
+              </div>
+
+              {question.type === 'multiple-choice' && question.options && (
+                <ol className="a4-options" type="A">
+                  {question.options.map((opt, idx) => (
+                    <li key={OPTION_LETTERS[idx]} className="a4-option-item">
+                      <span className="a4-option-letter">{OPTION_LETTERS[idx]})</span>
+                      <span>{opt || '..............'}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              {question.type === 'true-false' && (
+                <div className="a4-tf-line">( ..... ) Doğru &nbsp;&nbsp;&nbsp; ( ..... ) Yanlış</div>
+              )}
+
+              {question.type === 'open-ended' && (
+                <div className="a4-answer-lines" aria-hidden="true">
+                  {Array.from({ length: Math.min(12, Math.max(2, question.answerLines ?? 4)) }).map((_, lineIdx) => (
+                    <div key={lineIdx} className="a4-answer-line" />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      <footer className="a4-footer-sign tabular-nums">
+        <span>Başarılar dileriz. {header.teacherName ? `(${header.teacherName})` : ''}</span>
+        <span>
+          {renderedGroup.group} Grubu · Kod #{renderedGroup.seed} · <span translate="no">BozkırEdu Sınav</span>
+        </span>
+      </footer>
+    </article>
+  );
+}

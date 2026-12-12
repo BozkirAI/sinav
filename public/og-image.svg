@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#111111" />
+  <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#333333" stroke-width="2" />
+  <rect x="84" y="88" width="76" height="76" rx="10" fill="#ffffff" />
+  <text x="122" y="140" text-anchor="middle" fill="#111111" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800">BE</text>
+  <text x="184" y="124" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">BozkırEdu Sınav Stüdyosu</text>
+  <text x="184" y="156" fill="#a8a8a8" font-family="Arial, Helvetica, sans-serif" font-size="20">sinav.bozkiredu.org</text>
+  <text x="84" y="295" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">A/B Gruplu Yazılı, Rubrik</text>
+  <text x="84" y="365" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">ve A4 Optik Form Hazırlayıcı</text>
+  <text x="84" y="440" fill="#cccccc" font-family="Arial, Helvetica, sans-serif" font-size="25">Ortaokul ve lise öğretmenleri için ücretsiz, reklamsız, çevrimdışı PWA stüdyosu</text>
+  <rect x="84" y="492" width="188" height="44" rx="6" fill="#ffffff" />
+  <text x="178" y="521" text-anchor="middle" fill="#111111" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700">MIT Açık Kaynak</text>
+  <text x="300" y="521" fill="#a8a8a8" font-family="Arial, Helvetica, sans-serif" font-size="20">Deniz Çınar Güven · BozkırAI / BozkırEdu</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-12T18:12:06.727Z",
+        "reason": "user confirmed: matches mtal.bozkiredu.org reference typography (Plus Jakarta Sans Variable)"
+      }
+    ]
+  }
+}
