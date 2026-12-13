@@ -21,6 +21,8 @@ Ortaokul ve lise öğretmenleri (5-12. sınıf) için geliştirilmiş ücretsiz,
 
 ![BozkırEdu Sınav Stüdyosu Demo (960x540)](./docs/assets/demo.gif)
 
+![BozkırEdu Sınav Stüdyosu Ekran Görüntüsü (1440x900)](./docs/assets/preview.png)
+
 ## Neler yapar?
 
 - **Tamamen çevrimdışı ve üyeliksiz çalışır.** Sınav taslakları, kişisel soru havuzu ve düzenlenen A4 kâğıtları yalnızca tarayıcının `IndexedDB` deposunda, arayüz tercihleri `localStorage` içinde saklanır. Tüm sınavlar tek bir `.json` dosyasıyla yedeklenir ve başka bilgisayara taşınır.
