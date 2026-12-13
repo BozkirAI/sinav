@@ -22,13 +22,27 @@ function formatDateTr(isoDate: string): string {
 
 export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: ExamSheetProps) {
   const { header, layout } = draft;
+  const fontSizePt = Math.min(13, Math.max(9, layout.fontSizePt ?? 10.5));
+  const questionGapMm = Math.min(24, Math.max(4, layout.questionGapMm ?? 11));
+  const pageMarginMm = Math.min(18, Math.max(8, layout.pageMarginMm ?? 12));
+  const showGroupStamp = layout.showGroupStamp !== false;
+  const showOutcomeCodes = layout.showOutcomeCodes !== false;
+  const showPointsPerQuestion = layout.showPointsPerQuestion !== false;
+  const showColumnRule = layout.showColumnRule !== false;
+
+  const sheetStyle = {
+    '--a4-font-size': `${fontSizePt}pt`,
+    '--a4-q-gap': `${questionGapMm}px`,
+    '--a4-margin': `${pageMarginMm}mm`,
+  } as React.CSSProperties;
 
   return (
     <article
       className={`a4-sheet font-${layout.fontFamily}${pageBreakBefore ? ' a4-page-break' : ''}`}
+      style={sheetStyle}
       aria-label={`${renderedGroup.group} Grubu Sınav Kâğıdı`}
     >
-      <header className={`a4-header${header.schoolLogoDataUrl ? ' has-logo' : ''}`}>
+      <header className={`a4-header${header.schoolLogoDataUrl ? ' has-logo' : ''}${!showGroupStamp ? ' no-stamp' : ''}`}>
         {header.schoolLogoDataUrl && (
           <div className="a4-school-logo-wrap">
             <img
@@ -48,10 +62,12 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
             {header.teacherName ? ` | ${header.teacherName}` : ''}
           </p>
         </div>
-        <div className="a4-group-stamp" aria-label={`${renderedGroup.group} Grubu`}>
-          <span className="a4-group-letter">{renderedGroup.group}</span>
-          <span className="a4-group-label">GRUBU</span>
-        </div>
+        {showGroupStamp && (
+          <div className="a4-group-stamp" aria-label={`${renderedGroup.group} Grubu`}>
+            <span className="a4-group-letter">{renderedGroup.group}</span>
+            <span className="a4-group-label">GRUBU</span>
+          </div>
+        )}
       </header>
 
       {header.showStudentBox && (
@@ -75,7 +91,7 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
         <div className="a4-instructions">{header.instructions}</div>
       )}
 
-      <div className={`a4-questions-grid${layout.columns === 2 ? ' two-col' : ''}`}>
+      <div className={`a4-questions-grid${layout.columns === 2 ? ' two-col' : ''}${layout.columns === 2 && !showColumnRule ? ' no-col-rule' : ''}`}>
         {renderedGroup.items.length === 0 ? (
           <p>Henüz soru eklenmedi. Sol panelden soru ekleyerek sınav kâğıdını oluşturabilirsiniz.</p>
         ) : (
@@ -99,7 +115,10 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
             ) : null;
 
             return (
-            <div key={`${renderedGroup.group}_${question.id}`} className="a4-question">
+            <div
+              key={`${renderedGroup.group}_${question.id}`}
+              className={`a4-question${question.pageBreakBefore ? ' a4-q-break' : ''}`}
+            >
               {imgPos === 'above' && figureNode}
 
               <div className={imgPos === 'right' && figureNode ? 'a4-q-split' : undefined}>
@@ -108,13 +127,15 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
                     <p className="a4-q-stem">
                       <span className="a4-q-num tabular-nums">{displayNumber}.</span>
                       {question.text || '(Soru metni boş)'}
-                      {question.outcomeCode?.trim() && (
+                      {showOutcomeCodes && question.outcomeCode?.trim() && (
                         <span className="a4-q-outcome" translate="no">
                           [{question.outcomeCode.trim()}]
                         </span>
                       )}
                     </p>
-                    <span className="a4-q-pts tabular-nums">({question.points}p)</span>
+                    {showPointsPerQuestion && (
+                      <span className="a4-q-pts tabular-nums">({question.points}p)</span>
+                    )}
                   </div>
 
                   {imgPos === 'below' && figureNode}
@@ -164,9 +185,13 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
       </div>
 
       <footer className="a4-footer-sign tabular-nums">
-        <span>Başarılar dileriz. {header.teacherName ? `(${header.teacherName})` : ''}</span>
         <span>
-          {renderedGroup.group} Grubu · Kod #{renderedGroup.seed} · <span translate="no">BozkırEdu Sınav</span>
+          {layout.footerNote?.trim() || 'Başarılar dileriz.'}{' '}
+          {header.teacherName ? `(${header.teacherName})` : ''}
+        </span>
+        <span>
+          {showGroupStamp ? `${renderedGroup.group} Grubu · Kod #${renderedGroup.seed} · ` : ''}
+          <span translate="no">BozkırEdu Sınav</span>
         </span>
       </footer>
     </article>

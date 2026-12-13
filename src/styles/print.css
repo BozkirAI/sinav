@@ -6,10 +6,10 @@
   min-height: 297mm;
   background: #ffffff !important;
   color: #111111 !important;
-  padding: 12mm 13mm;
+  padding: var(--a4-margin, 12mm) calc(var(--a4-margin, 12mm) + 1mm);
   border: 1px solid #cfcfcb;
   box-shadow: var(--shadow-elevated);
-  font-size: 10.5pt;
+  font-size: var(--a4-font-size, 10.5pt);
   line-height: 1.42;
   color-scheme: light;
 }
@@ -39,6 +39,14 @@
 
 .a4-header.has-logo {
   grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.a4-header.no-stamp {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.a4-header.has-logo.no-stamp {
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .a4-school-logo-wrap {
@@ -148,11 +156,20 @@
   column-rule: 0.6pt solid #8a8a8a;
 }
 
+.a4-questions-grid.two-col.no-col-rule {
+  column-rule: none;
+}
+
 .a4-question {
   break-inside: avoid;
   page-break-inside: avoid;
-  margin-bottom: 11px;
+  margin-bottom: var(--a4-q-gap, 11px);
   padding-bottom: 4px;
+}
+
+.a4-q-break {
+  break-before: page;
+  page-break-before: always;
 }
 
 .a4-q-head {

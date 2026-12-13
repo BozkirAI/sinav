@@ -1708,6 +1708,21 @@ main:focus-visible {
   border-bottom: 1px solid var(--border-hairline);
 }
 
+.paper-layout-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.layout-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
 .toolbar-group {
   display: flex;
   flex-wrap: wrap;

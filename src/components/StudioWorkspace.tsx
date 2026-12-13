@@ -112,6 +112,7 @@ export function StudioWorkspace({
   const [hydrated, setHydrated] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -199,6 +200,20 @@ export function StudioWorkspace({
     () => drafts.find((d) => d.id === activeDraftId) ?? drafts[0],
     [drafts, activeDraftId],
   );
+
+  const allCollapsed =
+    activeDraft.questions.length > 0 &&
+    activeDraft.questions.every((q) => Boolean(collapsedIds[q.id]));
+
+  const toggleAllCollapsed = () => {
+    if (allCollapsed) {
+      setCollapsedIds({});
+    } else {
+      const next: Record<string, boolean> = {};
+      for (const q of activeDraft.questions) next[q.id] = true;
+      setCollapsedIds(next);
+    }
+  };
 
   const scoreStatus = useMemo(
     () => getScoreStatus(activeDraft.questions),
@@ -432,6 +447,15 @@ export function StudioWorkspace({
               <h2 id="questions-section-heading" className="section-title tabular-nums">
                 Sorular ({activeDraft.questions.length} adet · {scoreStatus.total} puan)
               </h2>
+              {activeDraft.questions.length > 1 && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  onClick={toggleAllCollapsed}
+                >
+                  {allCollapsed ? 'Tümünü Aç' : 'Tümünü Daralt'}
+                </button>
+              )}
             </div>
 
             <p className="helper-text" style={{ marginBlockEnd: '10px' }}>
@@ -496,6 +520,13 @@ export function StudioWorkspace({
                     setDragIndex(null);
                     setDragOverIndex(null);
                   }}
+                  collapsed={Boolean(collapsedIds[question.id])}
+                  onToggleCollapse={() =>
+                    setCollapsedIds((prev) => ({
+                      ...prev,
+                      [question.id]: !prev[question.id],
+                    }))
+                  }
                 />
               ))}
             </ol>

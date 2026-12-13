@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import type { ExamDraft, ExamLayout, PrintMode, ShuffleMode } from '../domain/types';
 import { buildExamGroup } from '../domain/shuffle';
 import { ExamSheet } from './ExamSheet';
@@ -38,6 +38,8 @@ export function ExamPreview({
   onChangeSeed,
   onReshuffleSeed,
 }: ExamPreviewProps) {
+  const [layoutOpen, setLayoutOpen] = useState(false);
+
   const groupA = useMemo(
     () => buildExamGroup(draft.questions, 'A', draft.shuffleSeed, draft.shuffleMode),
     [draft.questions, draft.shuffleSeed, draft.shuffleMode],
@@ -102,6 +104,16 @@ export function ExamPreview({
                   Sans
                 </button>
               </div>
+
+              <button
+                type="button"
+                className={`btn btn-sm${layoutOpen ? ' btn-primary' : ''}`}
+                aria-expanded={layoutOpen}
+                aria-controls="paper-layout-panel"
+                onClick={() => setLayoutOpen((v) => !v)}
+              >
+                Kâğıt Düzeni
+              </button>
             </>
           )}
 
@@ -180,6 +192,106 @@ export function ExamPreview({
           )}
         </div>
       </div>
+
+      {layoutOpen && (printMode === 'exam-a' || printMode === 'exam-b' || printMode === 'exam-ab') && (
+        <div id="paper-layout-panel" className="paper-layout-bar no-print" role="region" aria-label="A4 kâğıt düzen ayarları">
+          <div className="form-grid-3">
+            <div className="field">
+              <label htmlFor="layout-fontsize" className="field-label">Yazı Boyutu</label>
+              <select
+                id="layout-fontsize"
+                className="select"
+                value={String(draft.layout.fontSizePt ?? 10.5)}
+                onChange={(e) => onUpdateLayout({ fontSizePt: Number(e.target.value) })}
+              >
+                <option value="9">9 pt (Sıkı)</option>
+                <option value="9.5">9,5 pt</option>
+                <option value="10">10 pt</option>
+                <option value="10.5">10,5 pt (Varsayılan)</option>
+                <option value="11">11 pt</option>
+                <option value="12">12 pt (Büyük)</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="layout-qgap" className="field-label">Sorular Arası Boşluk</label>
+              <select
+                id="layout-qgap"
+                className="select"
+                value={String(draft.layout.questionGapMm ?? 11)}
+                onChange={(e) => onUpdateLayout({ questionGapMm: Number(e.target.value) })}
+              >
+                <option value="6">Sıkı (6 mm)</option>
+                <option value="11">Normal (11 mm)</option>
+                <option value="18">Geniş (18 mm)</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="layout-margin" className="field-label">Sayfa Kenar Boşluğu</label>
+              <select
+                id="layout-margin"
+                className="select"
+                value={String(draft.layout.pageMarginMm ?? 12)}
+                onChange={(e) => onUpdateLayout({ pageMarginMm: Number(e.target.value) })}
+              >
+                <option value="8">Dar (8 mm)</option>
+                <option value="12">Normal (12 mm)</option>
+                <option value="16">Geniş (16 mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="layout-toggles-row">
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={draft.layout.showGroupStamp !== false}
+                onChange={(e) => onUpdateLayout({ showGroupStamp: e.target.checked })}
+              />
+              <span>A/B Grubu damgası</span>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={draft.layout.showOutcomeCodes !== false}
+                onChange={(e) => onUpdateLayout({ showOutcomeCodes: e.target.checked })}
+              />
+              <span>Kazanım kodları</span>
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={draft.layout.showPointsPerQuestion !== false}
+                onChange={(e) => onUpdateLayout({ showPointsPerQuestion: e.target.checked })}
+              />
+              <span>Soru puanları</span>
+            </label>
+            {draft.layout.columns === 2 && (
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={draft.layout.showColumnRule !== false}
+                  onChange={(e) => onUpdateLayout({ showColumnRule: e.target.checked })}
+                />
+                <span>Orta sütun çizgisi</span>
+              </label>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="layout-footer-note" className="field-label">Sayfa Alt Notu (isteğe bağlı)</label>
+            <input
+              id="layout-footer-note"
+              className="input"
+              type="text"
+              value={draft.layout.footerNote ?? ''}
+              onChange={(e) => onUpdateLayout({ footerNote: e.target.value })}
+              placeholder="Başarılar dileriz."
+            />
+          </div>
+        </div>
+      )}
 
       <div className="preview-scroll">
         {printMode === 'exam-a' && <ExamSheet draft={draft} renderedGroup={groupA} />}

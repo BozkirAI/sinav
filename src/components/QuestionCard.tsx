@@ -38,6 +38,8 @@ interface QuestionCardProps {
   onDragStartIndex?: (index: number) => void;
   onDragOverIndex?: (index: number) => void;
   onDragEnd?: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 export function QuestionCard({
@@ -55,6 +57,8 @@ export function QuestionCard({
   onDragStartIndex,
   onDragOverIndex,
   onDragEnd,
+  collapsed = false,
+  onToggleCollapse,
 }: QuestionCardProps) {
   const num = index + 1;
   const imgInputRef = useRef<HTMLInputElement>(null);
@@ -155,6 +159,17 @@ export function QuestionCard({
         </div>
 
         <div className="q-actions">
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={onToggleCollapse}
+              aria-expanded={!collapsed}
+              aria-label={`${num}. soruyu ${collapsed ? 'genişlet' : 'daralt'}`}
+            >
+              {collapsed ? 'Aç' : 'Daralt'}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-sm btn-ghost"
@@ -202,6 +217,12 @@ export function QuestionCard({
         </div>
       </div>
 
+      {collapsed ? (
+        <p className="helper-text" style={{ margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <strong>({question.points}p)</strong> {question.text || '(Soru metni boş)'}
+        </p>
+      ) : (
+        <>
       <div className="q-meta-row">
         <div className="field">
           <label htmlFor={`q-pts-${question.id}`} className="field-label">Puan</label>
@@ -564,6 +585,16 @@ export function QuestionCard({
             </div>
           ))}
         </div>
+      )}
+      <label className="checkbox-row" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+        <input
+          type="checkbox"
+          checked={Boolean(question.pageBreakBefore)}
+          onChange={(e) => onUpdate({ ...question, pageBreakBefore: e.target.checked })}
+        />
+        <span>Baskıda bu soruyu yeni sayfadan başlat</span>
+      </label>
+        </>
       )}
     </li>
   );
