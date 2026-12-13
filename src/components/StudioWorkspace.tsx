@@ -174,7 +174,11 @@ export function StudioWorkspace({
         tpl = createMath9Template();
       } else {
         const mod = await import('../templates/extraTemplates');
-        tpl = templateId === 'physics10' ? mod.createPhysics10Template() : mod.createLiterature11Template();
+        if (templateId === 'open-math9') {
+          tpl = mod.createOpenEndedMath9Template();
+        } else {
+          tpl = templateId === 'physics10' ? mod.createPhysics10Template() : mod.createLiterature11Template();
+        }
       }
       const freshDraft: ExamDraft = {
         ...tpl,

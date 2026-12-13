@@ -241,3 +241,107 @@ export function createLiterature11Template(): ExamDraft {
     ],
   };
 }
+
+export function createOpenEndedMath9Template(): ExamDraft {
+  return {
+    id: 'tpl_open_mat9',
+    updatedAt: Date.now(),
+    shuffleSeed: 202699,
+    shuffleMode: 'questions-and-options',
+    layout: {
+      columns: 1,
+      fontFamily: 'serif',
+      opticalOptionCount: 4,
+      opticalQuestionCount: 'auto',
+      fontSizePt: 10.5,
+      questionGapMm: 12,
+      pageMarginMm: 12,
+      showGroupStamp: false,
+      showOutcomeCodes: true,
+      showPointsPerQuestion: true,
+      showColumnRule: false,
+    },
+    header: {
+      schoolName: 'Atatürk Anadolu Lisesi',
+      academicYear: '2026-2027',
+      examTitle: '1. Dönem 2. Ortak Açık Uçlu Yazılı Sınavı',
+      subject: 'Matematik (MEB Açık Uçlu)',
+      grade: 9,
+      date: '2026-12-22',
+      durationMinutes: 40,
+      teacherName: 'Matematik Zümresi',
+      showStudentBox: true,
+      instructions: 'Tüm sorular açık uçludur. Çözüm adımlarını ayrılan alana açık ve okunaklı biçimde yazınız.',
+    },
+    questions: [
+      {
+        id: 'om9_q1',
+        type: 'open-ended',
+        text: 'A = [-4, 6) ve B = (2, 10] gerçek sayı aralıkları veriliyor. A ∩ B ve A \\ B aralıklarını sayı doğrusu üzerinde gösterip bu aralıkların tam sayı elemanlarını yazınız.',
+        points: 20,
+        outcomeCode: 'MAT.9.1.1',
+        answerSpaceStyle: 'blank',
+        answerHeightMm: 45,
+        rubric: [
+          { id: 'om9_r1', criterion: 'A ∩ B = (2, 6) aralığını doğru bulur', points: 7 },
+          { id: 'om9_r2', criterion: 'A \\ B = [-4, 2] aralığını doğru bulur', points: 7 },
+          { id: 'om9_r3', criterion: 'Sayı doğrusu gösterimini ve tam sayıları eksiksiz yazar', points: 6 },
+        ],
+      },
+      {
+        id: 'om9_q2',
+        type: 'open-ended',
+        text: 'Bir güneş paneli sistemi ilk gün 2^6 kWh enerji üretmektedir. Sistem her hafta verim artışı ile üretimini %50 artırdığına göre 2 hafta sonraki günlük üretimi üslü ifade olarak hesaplayınız.',
+        points: 20,
+        outcomeCode: 'MAT.9.1.2',
+        answerSpaceStyle: 'box',
+        answerHeightMm: 45,
+        rubric: [
+          { id: 'om9_r4', criterion: '%50 artışı 3/2 çarpanı ile doğru modeller', points: 8 },
+          { id: 'om9_r5', criterion: '2^6 · (3/2)^2 = 2^4 · 3^2 = 144 kWh sonucunu bulur', points: 12 },
+        ],
+      },
+      {
+        id: 'om9_q3',
+        type: 'open-ended',
+        text: 'f: R -> R, f(x) = -2x + 6 doğrusal fonksiyonunun eksenleri kestiği noktaları bularak aşağıdaki kareli alana grafiğini çiziniz.',
+        points: 20,
+        outcomeCode: 'MAT.9.2.1',
+        answerSpaceStyle: 'grid',
+        answerHeightMm: 55,
+        rubric: [
+          { id: 'om9_r6', criterion: 'x = 3 ve y = 6 kesişim noktalarını doğru bulur', points: 8 },
+          { id: 'om9_r7', criterion: 'Koordinat eksenlerini ve doğru grafiğini kareli alana doğru çizer', points: 12 },
+        ],
+      },
+      {
+        id: 'om9_q4',
+        type: 'open-ended',
+        text: 'Bir dik üçgenin dik kenarları √18 cm ve √32 cm olduğuna göre hipotenüs uzunluğunu ve üçgenin alanını en sade köklü biçimde hesaplayınız.',
+        points: 20,
+        outcomeCode: 'MAT.9.1.2',
+        answerSpaceStyle: 'blank',
+        answerHeightMm: 45,
+        rubric: [
+          { id: 'om9_r8', criterion: 'Kenarları 3√2 ve 4√2 olarak sadeleştirir', points: 6 },
+          { id: 'om9_r9', criterion: 'Pisagor bağıntısıyla hipotenüsü 5√2 cm bulur', points: 7 },
+          { id: 'om9_r10', criterion: 'Üçgenin alanını 12 cm^2 olarak hesaplar', points: 7 },
+        ],
+      },
+      {
+        id: 'om9_q5',
+        type: 'open-ended',
+        text: '|3x - 9| <= 12 eşitsizliğini sağlayan gerçek sayı aralığını bulunuz ve bu aralıktaki doğal sayıların toplamını hesaplayınız.',
+        points: 20,
+        outcomeCode: 'MAT.9.1.3',
+        answerSpaceStyle: 'lines',
+        answerLines: 5,
+        rubric: [
+          { id: 'om9_r11', criterion: '-12 <= 3x - 9 <= 12 eşitsizliğini kurar', points: 6 },
+          { id: 'om9_r12', criterion: 'Çözüm aralığını [-1, 7] olarak bulur', points: 8 },
+          { id: 'om9_r13', criterion: 'Doğal sayıların toplamını 0+1+2+3+4+5+6+7 = 28 bulur', points: 6 },
+        ],
+      },
+    ],
+  };
+}

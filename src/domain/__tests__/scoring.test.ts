@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { calculateTotalPoints, createEmptyQuestion, getScoreStatus } from '../scoring';
 import { createMath9Template } from '../../templates/defaultTemplate';
-import { createLiterature11Template, createPhysics10Template } from '../../templates/extraTemplates';
+import { createLiterature11Template, createOpenEndedMath9Template, createPhysics10Template } from '../../templates/extraTemplates';
 
 describe('scoring and built-in 100-point templates', () => {
   it('computes exact, under, and over 100 score statuses accurately', () => {
@@ -19,9 +19,12 @@ describe('scoring and built-in 100-point templates', () => {
     expect(over.diff).toBe(15);
   });
 
-  it('ensures all 3 built-in templates sum to exactly 100 points', () => {
+  it('ensures all 4 built-in templates sum to exactly 100 points', () => {
     expect(calculateTotalPoints(createMath9Template().questions)).toBe(100);
     expect(calculateTotalPoints(createPhysics10Template().questions)).toBe(100);
     expect(calculateTotalPoints(createLiterature11Template().questions)).toBe(100);
+    const openEnded = createOpenEndedMath9Template();
+    expect(calculateTotalPoints(openEnded.questions)).toBe(100);
+    expect(openEnded.questions.every((q) => q.type === 'open-ended')).toBe(true);
   });
 });

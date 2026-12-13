@@ -1,7 +1,26 @@
-import type { BackupPayload, ExamDraft, Question, QuestionType, RubricItem } from './types';
+import type {
+  AnswerSpaceStyle,
+  BackupPayload,
+  ExamDraft,
+  Question,
+  QuestionImagePosition,
+  QuestionType,
+  RubricItem,
+} from './types';
 import { createId } from './scoring';
 
 const VALID_TYPES: QuestionType[] = ['multiple-choice', 'open-ended', 'true-false', 'fill-blank'];
+const VALID_SPACE_STYLES: AnswerSpaceStyle[] = ['blank', 'box', 'lines', 'grid'];
+const VALID_IMG_POSITIONS: QuestionImagePosition[] = ['above', 'below', 'right'];
+
+function sanitizeImageDataUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return undefined;
+  }
+  return trimmed;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -25,6 +44,20 @@ export function sanitizeQuestion(raw: unknown): Question | null {
   const points = asNumber(raw.points, 10, 1, 100);
   const id = asString(raw.id).trim() || createId('q');
   const outcomeCode = asString(raw.outcomeCode).trim();
+  const imageDataUrl = sanitizeImageDataUrl(raw.imageDataUrl);
+  const rawImgPos = asString(raw.imagePosition) as QuestionImagePosition;
+  const imagePosition = VALID_IMG_POSITIONS.includes(rawImgPos) ? rawImgPos : undefined;
+  const imageWidthPct =
+    raw.imageWidthPct !== undefined
+      ? Math.trunc(asNumber(raw.imageWidthPct, 70, 25, 100))
+      : undefined;
+  const imageCaption = asString(raw.imageCaption).trim() || undefined;
+  const pageBreakBefore = typeof raw.pageBreakBefore === 'boolean' ? raw.pageBreakBefore : undefined;
+
+  const sharedMedia = {
+    ...(imageDataUrl ? { imageDataUrl, imagePosition, imageWidthPct, imageCaption } : {}),
+    ...(pageBreakBefore ? { pageBreakBefore } : {}),
+  };
 
   if (type === 'multiple-choice') {
     const rawOpts = Array.isArray(raw.options)
@@ -40,6 +73,7 @@ export function sanitizeQuestion(raw: unknown): Question | null {
       outcomeCode,
       options: rawOpts,
       correctOptionIndex,
+      ...sharedMedia,
     };
   }
 
@@ -51,6 +85,7 @@ export function sanitizeQuestion(raw: unknown): Question | null {
       points,
       outcomeCode,
       correctBoolean: typeof raw.correctBoolean === 'boolean' ? raw.correctBoolean : true,
+      ...sharedMedia,
     };
   }
 
@@ -62,6 +97,7 @@ export function sanitizeQuestion(raw: unknown): Question | null {
       points,
       outcomeCode,
       blankAnswer: asString(raw.blankAnswer).trim(),
+      ...sharedMedia,
     };
   }
 
@@ -75,14 +111,24 @@ export function sanitizeQuestion(raw: unknown): Question | null {
         }))
     : [];
 
+  const rawStyle = asString(raw.answerSpaceStyle) as AnswerSpaceStyle;
+  const answerSpaceStyle = VALID_SPACE_STYLES.includes(rawStyle) ? rawStyle : undefined;
+  const answerHeightMm =
+    raw.answerHeightMm !== undefined
+      ? Math.trunc(asNumber(raw.answerHeightMm, 45, 15, 150))
+      : undefined;
+
   return {
     id,
     type: 'open-ended',
     text,
     points,
     outcomeCode,
-    answerLines: Math.trunc(asNumber(raw.answerLines, 4, 2, 12)),
+    answerLines: Math.trunc(asNumber(raw.answerLines, 4, 2, 16)),
+    ...(answerSpaceStyle ? { answerSpaceStyle } : {}),
+    ...(answerHeightMm !== undefined ? { answerHeightMm } : {}),
     rubric,
+    ...sharedMedia,
   };
 }
 
@@ -109,6 +155,30 @@ function sanitizeDraft(raw: unknown): ExamDraft | null {
           : typeof layoutRaw.opticalQuestionCount === 'number'
             ? Math.trunc(asNumber(layoutRaw.opticalQuestionCount, 20, 5, 60))
             : 'auto',
+      ...(layoutRaw.fontSizePt !== undefined
+        ? { fontSizePt: asNumber(layoutRaw.fontSizePt, 10.5, 9, 13) }
+        : {}),
+      ...(layoutRaw.questionGapMm !== undefined
+        ? { questionGapMm: Math.trunc(asNumber(layoutRaw.questionGapMm, 11, 4, 24)) }
+        : {}),
+      ...(layoutRaw.pageMarginMm !== undefined
+        ? { pageMarginMm: Math.trunc(asNumber(layoutRaw.pageMarginMm, 12, 8, 18)) }
+        : {}),
+      ...(typeof layoutRaw.showOutcomeCodes === 'boolean'
+        ? { showOutcomeCodes: layoutRaw.showOutcomeCodes }
+        : {}),
+      ...(typeof layoutRaw.showPointsPerQuestion === 'boolean'
+        ? { showPointsPerQuestion: layoutRaw.showPointsPerQuestion }
+        : {}),
+      ...(typeof layoutRaw.showGroupStamp === 'boolean'
+        ? { showGroupStamp: layoutRaw.showGroupStamp }
+        : {}),
+      ...(typeof layoutRaw.showColumnRule === 'boolean'
+        ? { showColumnRule: layoutRaw.showColumnRule }
+        : {}),
+      ...(typeof layoutRaw.footerNote === 'string' && layoutRaw.footerNote.trim()
+        ? { footerNote: layoutRaw.footerNote.trim() }
+        : {}),
     },
     header: {
       schoolName: asString(h.schoolName, 'Atatürk Anadolu Lisesi'),
@@ -121,6 +191,9 @@ function sanitizeDraft(raw: unknown): ExamDraft | null {
       teacherName: asString(h.teacherName, ''),
       showStudentBox: typeof h.showStudentBox === 'boolean' ? h.showStudentBox : true,
       instructions: asString(h.instructions, ''),
+      ...(sanitizeImageDataUrl(h.schoolLogoDataUrl)
+        ? { schoolLogoDataUrl: sanitizeImageDataUrl(h.schoolLogoDataUrl) }
+        : {}),
     },
     questions,
   };

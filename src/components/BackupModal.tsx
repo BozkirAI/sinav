@@ -3,7 +3,7 @@ import type { BackupPayload, ExamDraft } from '../domain/types';
 import { parseAndValidateBackup } from '../domain/backup';
 import { ModalFrame } from './ModalFrame';
 
-export type BuiltinTemplateId = 'math9' | 'physics10' | 'literature11';
+export type BuiltinTemplateId = 'open-math9' | 'math9' | 'physics10' | 'literature11';
 
 interface BackupModalProps {
   drafts: ExamDraft[];
@@ -67,6 +67,18 @@ export function BackupModal({
           </button>
         </div>
         <div className="template-list">
+          <button
+            type="button"
+            className="template-card"
+            onClick={() => {
+              onLoadTemplate('open-math9');
+              onClose();
+            }}
+          >
+            <strong>MEB Yeni Sistem %100 Açık Uçlu (9. Sınıf Mat)</strong>
+            <span>5 soru · 100 puan · Boş/kutulu/kareli alan + rubrik</span>
+          </button>
+
           <button
             type="button"
             className="template-card"

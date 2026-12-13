@@ -140,4 +140,30 @@ describe('BozkırEdu Sınav Stüdyosu Landing + Studio', () => {
     const promptBox = screen.getByLabelText(/Kopyalanabilir AI İstemi/i) as HTMLTextAreaElement;
     expect(promptBox.value).toContain('Türkiye MEB müfredatına uygun');
   });
+
+  it('adds an open-ended question with customizable blank/grid space and toggles A4 paper layout options', async () => {
+    window.history.replaceState(null, '', '#studyo');
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /\+ Açık Uçlu/i })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /\+ Açık Uçlu/i }));
+    expect(screen.getByLabelText('Cevap alanı (45 mm)')).toBeInTheDocument();
+
+    // Switch to Kareli and resize to 75 mm
+    const kareliBtns = screen.getAllByRole('button', { name: 'Kareli' });
+    await user.click(kareliBtns[kareliBtns.length - 1]);
+    await user.click(screen.getByRole('button', { name: 'Büyük (75 mm)' }));
+    expect(screen.getByLabelText('Cevap alanı (75 mm)')).toBeInTheDocument();
+
+    // Open Kâğıt Düzeni panel and hide A/B group stamp
+    await user.click(screen.getByRole('button', { name: 'Kâğıt Düzeni' }));
+    const stampCheckbox = screen.getByLabelText(/A\/B Grubu damgası/i);
+    expect(screen.getByLabelText('A Grubu')).toBeInTheDocument();
+    await user.click(stampCheckbox);
+    expect(screen.queryByLabelText('A Grubu')).not.toBeInTheDocument();
+  });
 });

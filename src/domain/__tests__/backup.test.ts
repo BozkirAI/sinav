@@ -53,4 +53,64 @@ describe('JSON backup export/import validation', () => {
     expect(restored.drafts[0].questions[0].options).toHaveLength(4);
     expect(restored.drafts[0].questions[0].correctOptionIndex).toBe(3);
   });
+
+  it('preserves open-ended answer space, valid image data URLs, and layout settings while stripping unsafe URLs', () => {
+    const validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const raw = {
+      version: 1,
+      app: 'bozkiredu-sinav',
+      exportedAt: '2026-12-13T00:00:00Z',
+      drafts: [
+        {
+          id: 'd_open',
+          header: { schoolName: 'Fen Lisesi', grade: 10, schoolLogoDataUrl: validPng },
+          layout: {
+            columns: 1,
+            fontFamily: 'serif',
+            fontSizePt: 11,
+            questionGapMm: 18,
+            pageMarginMm: 16,
+            showGroupStamp: false,
+            showOutcomeCodes: false,
+            footerNote: 'Başarılar.',
+          },
+          questions: [
+            {
+              id: 'q_open',
+              type: 'open-ended',
+              text: 'Grafiği çiziniz.',
+              points: 20,
+              answerSpaceStyle: 'grid',
+              answerHeightMm: 75,
+              imageDataUrl: validPng,
+              imagePosition: 'right',
+              imageWidthPct: 45,
+              imageCaption: 'Şekil 1',
+              pageBreakBefore: true,
+            },
+            {
+              id: 'q_xss',
+              type: 'open-ended',
+              text: 'Kötü URL testi',
+              points: 10,
+              imageDataUrl: 'javascript:alert(1)',
+            },
+          ],
+        },
+      ],
+      questionBank: [],
+    };
+    const restored = parseAndValidateBackup(JSON.stringify(raw));
+    const d = restored.drafts[0];
+    expect(d.header.schoolLogoDataUrl).toBe(validPng);
+    expect(d.layout.showGroupStamp).toBe(false);
+    expect(d.layout.fontSizePt).toBe(11);
+    expect(d.layout.footerNote).toBe('Başarılar.');
+    expect(d.questions[0].answerSpaceStyle).toBe('grid');
+    expect(d.questions[0].answerHeightMm).toBe(75);
+    expect(d.questions[0].imagePosition).toBe('right');
+    expect(d.questions[0].imageDataUrl).toBe(validPng);
+    expect(d.questions[0].pageBreakBefore).toBe(true);
+    expect(d.questions[1].imageDataUrl).toBeUndefined();
+  });
 });
