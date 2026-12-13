@@ -7,6 +7,7 @@ import type {
 } from '../domain/types';
 import { createId } from '../domain/scoring';
 import { compressImageToDataUrl, extractClipboardImage } from '../domain/imageUtils';
+import { useWheelScroll } from '../hooks/useWheelScroll';
 import { IconPrint } from './Icons';
 
 interface A4CanvasWorkspaceProps {
@@ -60,6 +61,10 @@ export function A4CanvasWorkspace({
   const bgReplaceInputRef = useRef<HTMLInputElement>(null);
   const overlayImgInputRef = useRef<HTMLInputElement>(null);
   const sheetRefs = useRef<Record<string, HTMLElement | null>>({});
+  const editorPaneRef = useRef<HTMLElement>(null);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+  useWheelScroll(editorPaneRef);
+  useWheelScroll(previewScrollRef);
   const dragRef = useRef<DragSession | null>(null);
   const pagesRef = useRef(pages);
   pagesRef.current = pages;
@@ -483,6 +488,7 @@ export function A4CanvasWorkspace({
       <main className="workspace">
         {/* LEFT PANE: A4 Page Manager & Layer Inspector */}
         <section
+          ref={editorPaneRef}
           className={`editor-pane ${mobilePane === 'editor' ? '' : 'is-hidden-mobile'}`}
           aria-label="A4 Kâğıt Araçları"
         >
@@ -977,6 +983,7 @@ export function A4CanvasWorkspace({
           </div>
 
           <div
+            ref={previewScrollRef}
             className={`preview-scroll ${isDraggingFile ? 'is-drop-active' : ''}`}
             onClick={() => setSelectedOverlayId(null)}
           >

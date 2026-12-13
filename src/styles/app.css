@@ -1344,7 +1344,16 @@ main:focus-visible {
    STUDIO WORKSPACE
    ========================================================================== */
 
+@media (min-width: 1025px) {
+  html:has(.app-shell),
+  body:has(.app-shell) {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 .app-shell {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -1448,11 +1457,13 @@ main:focus-visible {
 }
 
 .editor-pane {
+  position: relative;
   background: var(--surface-page);
   border-inline-end: 1px solid var(--border-hairline);
   padding: 16px;
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1461,6 +1472,7 @@ main:focus-visible {
 }
 
 .preview-pane {
+  position: relative;
   background-color: var(--surface-subtle);
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -1768,9 +1780,11 @@ main:focus-visible {
 }
 
 .preview-scroll {
+  position: relative;
   flex: 1 1 0%;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -2119,8 +2133,10 @@ main:focus-visible {
    A4 At & Düzenle (Interactive A4 Sheet Canvas Workspace)
    ========================================================================== */
 .a4-studio-wrap {
+  position: relative;
   flex: 1 1 0%;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }

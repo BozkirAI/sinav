@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import type { ExamDraft, ExamLayout, PrintMode, ShuffleMode } from '../domain/types';
 import { buildExamGroup } from '../domain/shuffle';
 import { ExamSheet } from './ExamSheet';
 import { IconShuffle } from './Icons';
+import { useWheelScroll } from '../hooks/useWheelScroll';
 
 const AnswerKeySheet = lazy(() =>
   import('./AnswerKeySheet').then((m) => ({ default: m.AnswerKeySheet })),
@@ -39,6 +40,8 @@ export function ExamPreview({
   onReshuffleSeed,
 }: ExamPreviewProps) {
   const [layoutOpen, setLayoutOpen] = useState(false);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+  useWheelScroll(previewScrollRef);
 
   const groupA = useMemo(
     () => buildExamGroup(draft.questions, 'A', draft.shuffleSeed, draft.shuffleMode),
@@ -293,7 +296,7 @@ export function ExamPreview({
         </div>
       )}
 
-      <div className="preview-scroll">
+      <div ref={previewScrollRef} className="preview-scroll">
         {printMode === 'exam-a' && <ExamSheet draft={draft} renderedGroup={groupA} />}
         {printMode === 'exam-b' && <ExamSheet draft={draft} renderedGroup={groupB} />}
         {printMode === 'exam-ab' && (

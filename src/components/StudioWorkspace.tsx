@@ -34,6 +34,7 @@ import { TopBar } from './TopBar';
 import { HeaderEditor } from './HeaderEditor';
 import { QuestionCard } from './QuestionCard';
 import { ExamPreview } from './ExamPreview';
+import { useWheelScroll } from '../hooks/useWheelScroll';
 import type { BuiltinTemplateId } from './BackupModal';
 
 const QuickImportModal = lazy(() =>
@@ -123,6 +124,8 @@ export function StudioWorkspace({
   const [a4Pages, setA4Pages] = useState<A4SheetPage[]>([]);
 
   const toastTimerRef = useRef<number | null>(null);
+  const editorPaneRef = useRef<HTMLDivElement>(null);
+  useWheelScroll(editorPaneRef);
 
   const showToast = useCallback((message: string, undo?: () => void) => {
     setToast({ message, undo });
@@ -487,7 +490,7 @@ export function StudioWorkspace({
       </div>
 
       <main id="editor-main" className="workspace" data-mobile-pane={mobilePane} tabIndex={-1}>
-        <div className="editor-pane">
+        <div ref={editorPaneRef} className="editor-pane">
           <HeaderEditor header={activeDraft.header} onChange={handleUpdateHeader} />
 
           <section className="section-block" aria-labelledby="questions-section-heading">
