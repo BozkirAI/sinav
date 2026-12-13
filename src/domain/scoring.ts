@@ -104,6 +104,8 @@ export function createEmptyQuestion(type: QuestionType): Question {
         text: '',
         points: 15,
         outcomeCode: '',
+        answerSpaceStyle: 'blank',
+        answerHeightMm: 45,
         answerLines: 4,
         rubric: [
           { id: createId('rub'), criterion: 'Verilenleri doğru biçimde belirler', points: 5 },

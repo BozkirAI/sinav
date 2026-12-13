@@ -441,17 +441,17 @@ export function StudioWorkspace({
             <div className="add-question-bar" role="group" aria-label="Yeni soru ekle">
               <button
                 type="button"
-                className="btn btn-sm"
-                onClick={() => handleAddQuestion('multiple-choice')}
+                className="btn btn-sm btn-primary"
+                onClick={() => handleAddQuestion('open-ended')}
               >
-                + Çoktan Seçmeli
+                + Açık Uçlu (Boş Alan + Rubrik)
               </button>
               <button
                 type="button"
                 className="btn btn-sm"
-                onClick={() => handleAddQuestion('open-ended')}
+                onClick={() => handleAddQuestion('multiple-choice')}
               >
-                + Açık Uçlu (Rubrikli)
+                + Çoktan Seçmeli
               </button>
               <button
                 type="button"

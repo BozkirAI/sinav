@@ -1,5 +1,19 @@
-import type { Question, RubricItem } from '../domain/types';
+import type { AnswerSpaceStyle, Question, RubricItem } from '../domain/types';
 import { createId, OPTION_LETTERS, QUESTION_TYPE_LABELS } from '../domain/scoring';
+
+const ANSWER_SPACE_OPTIONS: Array<{ id: AnswerSpaceStyle; label: string }> = [
+  { id: 'blank', label: 'Boş Alan' },
+  { id: 'box', label: 'Kutulu' },
+  { id: 'lines', label: 'Çizgili' },
+  { id: 'grid', label: 'Kareli' },
+];
+
+const ANSWER_HEIGHT_PRESETS = [
+  { mm: 25, label: 'Küçük (25 mm)' },
+  { mm: 45, label: 'Orta (45 mm)' },
+  { mm: 75, label: 'Büyük (75 mm)' },
+  { mm: 110, label: 'Geniş (110 mm)' },
+];
 
 interface QuestionCardProps {
   question: Question;
@@ -290,30 +304,94 @@ export function QuestionCard({
 
       {question.type === 'open-ended' && (
         <div className="rubric-editor">
-          <div className="form-grid-2">
+          <div className="field">
+            <span className="field-label">Cevap Alanı Stili (Öğrencinin yazma/çizme boşluğu)</span>
+            <div className="segmented" role="group" aria-label={`${num}. soru cevap alanı stili`}>
+              {ANSWER_SPACE_OPTIONS.map((opt) => {
+                const currentStyle = question.answerSpaceStyle ?? 'lines';
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={currentStyle === opt.id}
+                    onClick={() =>
+                      onUpdate({
+                        ...question,
+                        answerSpaceStyle: opt.id,
+                        answerHeightMm: question.answerHeightMm ?? 45,
+                      })
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {(question.answerSpaceStyle ?? 'lines') === 'lines' ? (
+            <div className="form-grid-2">
+              <div className="field">
+                <label htmlFor={`q-lines-${question.id}`} className="field-label">Yazma Çizgisi Sayısı</label>
+                <input
+                  id={`q-lines-${question.id}`}
+                  className="input tabular-nums"
+                  type="number"
+                  min={2}
+                  max={16}
+                  value={question.answerLines ?? 4}
+                  onChange={(e) =>
+                    onUpdate({
+                      ...question,
+                      answerLines: Math.min(16, Math.max(2, Number(e.target.value) || 4)),
+                    })
+                  }
+                />
+              </div>
+              <div className="field" style={{ justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-sm" onClick={addRubricItem}>
+                  + Rubrik Ölçütü Ekle
+                </button>
+              </div>
+            </div>
+          ) : (
             <div className="field">
-              <label htmlFor={`q-lines-${question.id}`} className="field-label">Yazma Çizgisi Sayısı</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <label htmlFor={`q-height-${question.id}`} className="field-label tabular-nums">
+                  Cevap Alanı Yüksekliği: {question.answerHeightMm ?? 45} mm
+                </label>
+                <button type="button" className="btn btn-sm" onClick={addRubricItem}>
+                  + Rubrik Ölçütü Ekle
+                </button>
+              </div>
               <input
-                id={`q-lines-${question.id}`}
-                className="input"
-                type="number"
-                min={2}
-                max={12}
-                value={question.answerLines ?? 4}
+                id={`q-height-${question.id}`}
+                type="range"
+                min={15}
+                max={150}
+                step={5}
+                value={question.answerHeightMm ?? 45}
                 onChange={(e) =>
                   onUpdate({
                     ...question,
-                    answerLines: Math.min(12, Math.max(2, Number(e.target.value) || 4)),
+                    answerHeightMm: Math.min(150, Math.max(15, Number(e.target.value) || 45)),
                   })
                 }
               />
+              <div className="add-question-bar">
+                {ANSWER_HEIGHT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.mm}
+                    type="button"
+                    className={`btn btn-sm${(question.answerHeightMm ?? 45) === preset.mm ? ' btn-primary' : ''}`}
+                    onClick={() => onUpdate({ ...question, answerHeightMm: preset.mm })}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="field" style={{ justifyContent: 'flex-end' }}>
-              <button type="button" className="btn btn-sm" onClick={addRubricItem}>
-                + Rubrik Ölçütü Ekle
-              </button>
-            </div>
-          </div>
+          )}
 
           <span className="field-label tabular-nums">
             Adım Adım Puanlama Rubriği (Rubrik toplamı:{' '}

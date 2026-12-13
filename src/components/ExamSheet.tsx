@@ -100,13 +100,26 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
                 <div className="a4-tf-line">( ..... ) Doğru &nbsp;&nbsp;&nbsp; ( ..... ) Yanlış</div>
               )}
 
-              {question.type === 'open-ended' && (
-                <div className="a4-answer-lines" aria-hidden="true">
-                  {Array.from({ length: Math.min(12, Math.max(2, question.answerLines ?? 4)) }).map((_, lineIdx) => (
-                    <div key={lineIdx} className="a4-answer-line" />
-                  ))}
-                </div>
-              )}
+              {question.type === 'open-ended' && (() => {
+                const spaceStyle = question.answerSpaceStyle ?? 'lines';
+                const heightMm = Math.min(150, Math.max(15, question.answerHeightMm ?? 45));
+                if (spaceStyle === 'lines') {
+                  return (
+                    <div className="a4-answer-lines" aria-hidden="true">
+                      {Array.from({ length: Math.min(16, Math.max(2, question.answerLines ?? 4)) }).map((_, lineIdx) => (
+                        <div key={lineIdx} className="a4-answer-line" />
+                      ))}
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    className={`a4-answer-space a4-space-${spaceStyle}`}
+                    style={{ minHeight: `${heightMm}mm` }}
+                    aria-label={`Cevap alanı (${heightMm} mm)`}
+                  />
+                );
+              })()}
             </div>
           ))
         )}

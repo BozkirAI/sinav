@@ -207,6 +207,31 @@
   height: 1px;
 }
 
+.a4-answer-space {
+  margin-top: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.a4-space-blank {
+  border: 0;
+}
+
+.a4-space-box {
+  border: 0.75pt solid #222222;
+  border-radius: 2px;
+}
+
+.a4-space-grid {
+  border: 0.75pt solid #444444;
+  background-image:
+    linear-gradient(to right, #d6d6d6 0.5pt, transparent 0.5pt),
+    linear-gradient(to bottom, #d6d6d6 0.5pt, transparent 0.5pt);
+  background-size: 5mm 5mm;
+}
+
 .a4-footer-sign {
   margin-top: 14px;
   padding-top: 6px;

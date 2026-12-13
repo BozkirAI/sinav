@@ -1,5 +1,9 @@
 export type QuestionType = 'multiple-choice' | 'open-ended' | 'true-false' | 'fill-blank';
 
+export type AnswerSpaceStyle = 'blank' | 'box' | 'lines' | 'grid';
+
+export type QuestionImagePosition = 'above' | 'below' | 'right';
+
 export interface RubricItem {
   id: string;
   criterion: string;
@@ -18,6 +22,13 @@ export interface Question {
   blankAnswer?: string;
   rubric?: RubricItem[];
   answerLines?: number;
+  answerSpaceStyle?: AnswerSpaceStyle;
+  answerHeightMm?: number;
+  imageDataUrl?: string;
+  imagePosition?: QuestionImagePosition;
+  imageWidthPct?: number;
+  imageCaption?: string;
+  pageBreakBefore?: boolean;
 }
 
 export interface ExamHeader {
@@ -31,6 +42,7 @@ export interface ExamHeader {
   teacherName: string;
   showStudentBox: boolean;
   instructions?: string;
+  schoolLogoDataUrl?: string;
 }
 
 export type ShuffleMode = 'options-only' | 'questions-and-options';
@@ -42,6 +54,14 @@ export interface ExamLayout {
   fontFamily: 'serif' | 'sans';
   opticalOptionCount: 4 | 5;
   opticalQuestionCount: number | 'auto';
+  fontSizePt?: number;
+  questionGapMm?: number;
+  pageMarginMm?: number;
+  showOutcomeCodes?: boolean;
+  showPointsPerQuestion?: boolean;
+  showGroupStamp?: boolean;
+  showColumnRule?: boolean;
+  footerNote?: string;
 }
 
 export interface ExamDraft {
