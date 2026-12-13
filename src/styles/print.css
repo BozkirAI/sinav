@@ -37,6 +37,24 @@
   margin-bottom: 9px;
 }
 
+.a4-header.has-logo {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.a4-school-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a4-school-logo {
+  max-height: 48px;
+  max-width: 60px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
 .a4-header-center {
   text-align: center;
   display: flex;
@@ -167,6 +185,48 @@
   font-size: 7.5pt;
   color: #444444 !important;
   margin-left: 5px;
+}
+
+.a4-q-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.a4-q-main {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.a4-q-figure {
+  margin: 6px 0;
+  max-width: 100%;
+  break-inside: avoid;
+}
+
+.a4-q-figure-above {
+  margin-top: 0;
+}
+
+.a4-q-figure-right {
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.a4-q-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 95mm;
+  object-fit: contain;
+}
+
+.a4-q-caption {
+  margin-top: 2px;
+  font-size: 8pt;
+  color: #333333 !important;
+  text-align: center;
 }
 
 .a4-options {

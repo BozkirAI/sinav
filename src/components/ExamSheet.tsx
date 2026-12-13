@@ -28,7 +28,16 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
       className={`a4-sheet font-${layout.fontFamily}${pageBreakBefore ? ' a4-page-break' : ''}`}
       aria-label={`${renderedGroup.group} Grubu Sınav Kâğıdı`}
     >
-      <header className="a4-header">
+      <header className={`a4-header${header.schoolLogoDataUrl ? ' has-logo' : ''}`}>
+        {header.schoolLogoDataUrl && (
+          <div className="a4-school-logo-wrap">
+            <img
+              src={header.schoolLogoDataUrl}
+              alt={header.schoolName ? `${header.schoolName} logosu` : 'Okul logosu'}
+              className="a4-school-logo"
+            />
+          </div>
+        )}
         <div className="a4-header-center">
           <p className="a4-school">{header.schoolName || 'OKUL ADI'}</p>
           <p className="a4-exam-title">
@@ -70,19 +79,47 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
         {renderedGroup.items.length === 0 ? (
           <p>Henüz soru eklenmedi. Sol panelden soru ekleyerek sınav kâğıdını oluşturabilirsiniz.</p>
         ) : (
-          renderedGroup.items.map(({ displayNumber, question }) => (
+          renderedGroup.items.map(({ displayNumber, question }) => {
+            const imgPos = question.imagePosition ?? 'below';
+            const imgWidthPct = Math.min(100, Math.max(25, question.imageWidthPct ?? 70));
+            const figureNode = question.imageDataUrl ? (
+              <figure
+                className={`a4-q-figure a4-q-figure-${imgPos}`}
+                style={imgPos === 'right' ? { flexBasis: `${Math.min(52, imgWidthPct)}%` } : { width: `${imgWidthPct}%` }}
+              >
+                <img
+                  src={question.imageDataUrl}
+                  alt={question.imageCaption || `${displayNumber}. soru görseli`}
+                  className="a4-q-image"
+                />
+                {question.imageCaption?.trim() && (
+                  <figcaption className="a4-q-caption">{question.imageCaption.trim()}</figcaption>
+                )}
+              </figure>
+            ) : null;
+
+            return (
             <div key={`${renderedGroup.group}_${question.id}`} className="a4-question">
-              <div className="a4-q-head">
-                <p className="a4-q-stem">
-                  <span className="a4-q-num tabular-nums">{displayNumber}.</span>
-                  {question.text || '(Soru metni boş)'}
-                  {question.outcomeCode?.trim() && (
-                    <span className="a4-q-outcome" translate="no">
-                      [{question.outcomeCode.trim()}]
-                    </span>
-                  )}
-                </p>
-                <span className="a4-q-pts tabular-nums">({question.points}p)</span>
+              {imgPos === 'above' && figureNode}
+
+              <div className={imgPos === 'right' && figureNode ? 'a4-q-split' : undefined}>
+                <div className="a4-q-main">
+                  <div className="a4-q-head">
+                    <p className="a4-q-stem">
+                      <span className="a4-q-num tabular-nums">{displayNumber}.</span>
+                      {question.text || '(Soru metni boş)'}
+                      {question.outcomeCode?.trim() && (
+                        <span className="a4-q-outcome" translate="no">
+                          [{question.outcomeCode.trim()}]
+                        </span>
+                      )}
+                    </p>
+                    <span className="a4-q-pts tabular-nums">({question.points}p)</span>
+                  </div>
+
+                  {imgPos === 'below' && figureNode}
+                </div>
+                {imgPos === 'right' && figureNode}
               </div>
 
               {question.type === 'multiple-choice' && question.options && (
@@ -121,7 +158,8 @@ export function ExamSheet({ draft, renderedGroup, pageBreakBefore = false }: Exa
                 );
               })()}
             </div>
-          ))
+            );
+          })
         )}
       </div>
 

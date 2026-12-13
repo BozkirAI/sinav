@@ -1,5 +1,7 @@
-import type { AnswerSpaceStyle, Question, RubricItem } from '../domain/types';
+import { useRef, useState } from 'react';
+import type { AnswerSpaceStyle, Question, QuestionImagePosition, RubricItem } from '../domain/types';
 import { createId, OPTION_LETTERS, QUESTION_TYPE_LABELS } from '../domain/scoring';
+import { compressImageToDataUrl, extractClipboardImage } from '../domain/imageUtils';
 
 const ANSWER_SPACE_OPTIONS: Array<{ id: AnswerSpaceStyle; label: string }> = [
   { id: 'blank', label: 'Boş Alan' },
@@ -13,6 +15,12 @@ const ANSWER_HEIGHT_PRESETS = [
   { mm: 45, label: 'Orta (45 mm)' },
   { mm: 75, label: 'Büyük (75 mm)' },
   { mm: 110, label: 'Geniş (110 mm)' },
+];
+
+const IMAGE_POSITIONS: Array<{ id: QuestionImagePosition; label: string }> = [
+  { id: 'above', label: 'Üstte' },
+  { id: 'below', label: 'Altta' },
+  { id: 'right', label: 'Sağda' },
 ];
 
 interface QuestionCardProps {
@@ -49,6 +57,25 @@ export function QuestionCard({
   onDragEnd,
 }: QuestionCardProps) {
   const num = index + 1;
+  const imgInputRef = useRef<HTMLInputElement>(null);
+  const [imgError, setImgError] = useState('');
+
+  const attachImageBlob = async (blob: Blob) => {
+    setImgError('');
+    try {
+      const dataUrl = await compressImageToDataUrl(blob, { maxDim: 1100, quality: 0.84 });
+      onUpdate({
+        ...question,
+        imageDataUrl: dataUrl,
+        imagePosition: question.imagePosition ?? 'below',
+        imageWidthPct: question.imageWidthPct ?? 70,
+      });
+    } catch (err) {
+      setImgError(err instanceof Error ? err.message : 'Görsel eklenemedi.');
+    } finally {
+      if (imgInputRef.current) imgInputRef.current.value = '';
+    }
+  };
 
   const updateOption = (optIndex: number, value: string) => {
     const next = [...(question.options ?? ['', '', '', ''])];
@@ -205,15 +232,123 @@ export function QuestionCard({
       </div>
 
       <div className="field">
-        <label htmlFor={`q-text-${question.id}`} className="field-label">Soru Metni</label>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <label htmlFor={`q-text-${question.id}`} className="field-label">Soru Metni</label>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => imgInputRef.current?.click()}
+            title="Fotoğraf, şekil veya grafik yükle (metin kutusuna Ctrl+V ile de yapıştırabilirsiniz)"
+          >
+            {question.imageDataUrl ? 'Görseli Değiştir' : '+ Fotoğraf / Şekil Ekle'}
+          </button>
+          <input
+            ref={imgInputRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            aria-label={`${num}. soru için fotoğraf veya şekil seç`}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void attachImageBlob(f);
+            }}
+          />
+        </div>
         <textarea
           id={`q-text-${question.id}`}
           className="textarea"
           value={question.text}
           onChange={(e) => onUpdate({ ...question, text: e.target.value })}
-          placeholder="Soru metnini buraya yazın…"
+          onPaste={(e) => {
+            const pastedImage = extractClipboardImage(e);
+            if (pastedImage) {
+              e.preventDefault();
+              void attachImageBlob(pastedImage);
+            }
+          }}
+          placeholder="Soru metnini buraya yazın… (Panodaki ekran görüntüsünü Ctrl+V ile doğrudan ekleyebilirsiniz)"
         />
+        {imgError && (
+          <div className="notice-box err" role="alert">
+            {imgError}
+          </div>
+        )}
       </div>
+
+      {question.imageDataUrl && (
+        <div className="q-image-editor">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <img
+                src={question.imageDataUrl}
+                alt={question.imageCaption || `${num}. soru görseli`}
+                className="q-image-thumb"
+              />
+              <div className="segmented" role="group" aria-label={`${num}. soru görsel konumu`}>
+                {IMAGE_POSITIONS.map((pos) => (
+                  <button
+                    key={pos.id}
+                    type="button"
+                    aria-pressed={(question.imagePosition ?? 'below') === pos.id}
+                    onClick={() => onUpdate({ ...question, imagePosition: pos.id })}
+                  >
+                    {pos.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              onClick={() =>
+                onUpdate({
+                  ...question,
+                  imageDataUrl: undefined,
+                  imageCaption: undefined,
+                })
+              }
+            >
+              Görseli Kaldır
+            </button>
+          </div>
+
+          <div className="form-grid-2">
+            <div className="field">
+              <label htmlFor={`q-imgw-${question.id}`} className="field-label tabular-nums">
+                Görsel Genişliği: %{question.imageWidthPct ?? 70}
+              </label>
+              <input
+                id={`q-imgw-${question.id}`}
+                type="range"
+                min={25}
+                max={100}
+                step={5}
+                value={question.imageWidthPct ?? 70}
+                onChange={(e) =>
+                  onUpdate({
+                    ...question,
+                    imageWidthPct: Math.min(100, Math.max(25, Number(e.target.value) || 70)),
+                  })
+                }
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor={`q-imgcap-${question.id}`} className="field-label">
+                Görsel Altyazısı (isteğe bağlı)
+              </label>
+              <input
+                id={`q-imgcap-${question.id}`}
+                className="input"
+                type="text"
+                value={question.imageCaption ?? ''}
+                onChange={(e) => onUpdate({ ...question, imageCaption: e.target.value })}
+                placeholder="Örn. Şekil 1: Elektrik devresi"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {question.type === 'multiple-choice' && (
         <div className="options-editor">

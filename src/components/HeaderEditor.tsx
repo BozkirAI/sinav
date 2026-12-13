@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ExamHeader } from '../domain/types';
+import { compressImageToDataUrl } from '../domain/imageUtils';
 
 interface HeaderEditorProps {
   header: ExamHeader;
@@ -10,6 +11,25 @@ const GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
 
 export function HeaderEditor({ header, onChange }: HeaderEditorProps) {
   const [expanded, setExpanded] = useState(true);
+  const [logoError, setLogoError] = useState('');
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogoFile = async (file: File | undefined) => {
+    if (!file) return;
+    setLogoError('');
+    try {
+      const dataUrl = await compressImageToDataUrl(file, {
+        maxDim: 240,
+        quality: 0.9,
+        preserveTransparency: true,
+      });
+      onChange({ schoolLogoDataUrl: dataUrl });
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : 'Logo yüklenemedi.');
+    } finally {
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
 
   return (
     <section className="section-block" aria-labelledby="header-editor-heading">
@@ -158,6 +178,48 @@ export function HeaderEditor({ header, onChange }: HeaderEditorProps) {
               onChange={(e) => onChange({ instructions: e.target.value })}
               placeholder="Örn. Açık uçlu sorularda işlem adımlarını yazınız."
             />
+          </div>
+
+          <div className="field">
+            <span className="field-label">Okul Logosu / MEB Amblemi (isteğe bağlı)</span>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              {header.schoolLogoDataUrl && (
+                <img
+                  src={header.schoolLogoDataUrl}
+                  alt="Okul logosu önizlemesi"
+                  style={{ height: '32px', width: 'auto', maxWidth: '48px', objectFit: 'contain', border: '1px solid var(--border-hairline)', borderRadius: '4px', background: '#fff', padding: '2px' }}
+                />
+              )}
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => logoInputRef.current?.click()}
+              >
+                {header.schoolLogoDataUrl ? 'Logoyu Değiştir' : '+ Okul Logosu Yükle'}
+              </button>
+              {header.schoolLogoDataUrl && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-danger"
+                  onClick={() => onChange({ schoolLogoDataUrl: undefined })}
+                >
+                  Logoyu Kaldır
+                </button>
+              )}
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Okul logosu görseli seç"
+                onChange={(e) => void handleLogoFile(e.target.files?.[0])}
+              />
+            </div>
+            {logoError && (
+              <div className="notice-box err" role="alert">
+                {logoError}
+              </div>
+            )}
           </div>
         </div>
       )}
