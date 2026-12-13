@@ -498,11 +498,39 @@
   .editor-pane,
   .preview-toolbar,
   .mobile-pane-tabs,
+  .mobile-pane-switch,
   .modal-backdrop,
   .toast-region,
   .skip-link,
+  .a4-resize-handle,
+  .a4-empty-dropzone,
   .no-print {
     display: none !important;
+  }
+
+  .a4-studio-wrap {
+    display: block !important;
+    height: auto !important;
+  }
+
+  .a4-canvas-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    height: 274mm !important;
+    aspect-ratio: auto !important;
+    outline: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .a4-canvas-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .a4-overlay,
+  .a4-overlay.is-selected {
+    outline: none !important;
   }
 
   .a4-sheet {

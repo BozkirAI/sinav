@@ -166,4 +166,33 @@ describe('BozkırEdu Sınav Stüdyosu Landing + Studio', () => {
     await user.click(stampCheckbox);
     expect(screen.queryByLabelText('A Grubu')).not.toBeInTheDocument();
   });
+
+  it('opens A4 At & Düzenle canvas mode, adds an A4 page, and places whiteout, text, and answer space overlays', async () => {
+    window.history.replaceState(null, '', '#studyo');
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /A4 At & Düzenle/i })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /A4 At & Düzenle/i }));
+
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Hazır A4 Sınav Kâğıdını Buraya Bırak/i)).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Boş A4 Sayfası Aç' }));
+    expect(screen.getByLabelText('Sayfa 1')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '+ Beyaz Kapatıcı (Silgi)' }));
+    await user.click(screen.getByRole('button', { name: '+ Metin Kutusu' }));
+    await user.click(screen.getAllByRole('button', { name: '+ Açık Uçlu Alan' })[0]);
+
+    expect(screen.getByText('Yeni metin veya soru başlığı...')).toBeInTheDocument();
+    expect(screen.getByText('Cevap:')).toBeInTheDocument();
+  });
 });

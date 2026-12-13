@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bozkiredu-sinav-v5';
+const CACHE_NAME = 'bozkiredu-sinav-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',

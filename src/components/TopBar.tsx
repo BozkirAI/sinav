@@ -7,6 +7,7 @@ import {
   IconCheck,
   IconDownload,
   IconImport,
+  IconPageEdit,
   IconPrint,
   IconSpark,
 } from './Icons';
@@ -17,6 +18,8 @@ interface TopBarProps {
   scoreStatus: ScoreStatus;
   settings: AppSettings;
   bankCount: number;
+  workspaceMode: 'exam' | 'a4-canvas';
+  onToggleWorkspaceMode: () => void;
   onGoLanding: () => void;
   onSelectDraft: (id: string) => void;
   onOpenImport: () => void;
@@ -34,6 +37,8 @@ export function TopBar({
   scoreStatus,
   settings,
   bankCount,
+  workspaceMode,
+  onToggleWorkspaceMode,
   onGoLanding,
   onSelectDraft,
   onOpenImport,
@@ -108,6 +113,17 @@ export function TopBar({
       </div>
 
       <nav className="topbar-actions" aria-label="Stüdyo araçları">
+        <button
+          type="button"
+          className={`btn btn-with-icon ${workspaceMode === 'a4-canvas' ? 'is-active' : ''}`}
+          aria-pressed={workspaceMode === 'a4-canvas'}
+          onClick={onToggleWorkspaceMode}
+          title="Hazır A4 sınav kâğıdı görseli yükleyip üzerinde düzenleme yap"
+        >
+          <IconPageEdit />
+          <span>{workspaceMode === 'a4-canvas' ? 'Sınav Editörü' : 'A4 At & Düzenle'}</span>
+        </button>
+
         <button type="button" className="btn btn-with-icon" onClick={onOpenImport}>
           <IconImport />
           <span>Hızlı İçe Aktar</span>

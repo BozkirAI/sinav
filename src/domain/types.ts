@@ -112,3 +112,34 @@ export interface RenderedExamGroup {
   mode: ShuffleMode;
   items: RenderedQuestionItem[];
 }
+
+export type A4OverlayKind = 'whiteout' | 'text' | 'answer-space' | 'image';
+
+export interface A4OverlayItem {
+  id: string;
+  kind: A4OverlayKind;
+  xPct: number;
+  yPct: number;
+  wPct: number;
+  hPct: number;
+  text?: string;
+  fontSizePt?: number;
+  bold?: boolean;
+  align?: 'left' | 'center' | 'right';
+  fontFamily?: 'serif' | 'sans';
+  background?: 'white' | 'transparent';
+  bordered?: boolean;
+  spaceStyle?: AnswerSpaceStyle;
+  label?: string;
+  imageDataUrl?: string;
+}
+
+export interface A4SheetPage {
+  id: string;
+  title: string;
+  order: number;
+  backgroundDataUrl?: string;
+  fitMode?: 'contain' | 'cover';
+  grayscaleScan?: boolean;
+  overlays: A4OverlayItem[];
+}

@@ -1,14 +1,16 @@
-import type { AppSettings, ExamDraft, Question } from '../domain/types';
+import type { A4SheetPage, AppSettings, ExamDraft, Question } from '../domain/types';
 
 const DB_NAME = 'bozkiredu-sinav-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_DRAFTS = 'drafts';
 const STORE_BANK = 'questionBank';
+const STORE_A4_SHEETS = 'a4Sheets';
 
 export const SETTINGS_KEY = 'bozkiredu_sinav_settings_v1';
 export const ACTIVE_DRAFT_KEY = 'bozkiredu_sinav_active_draft_v1';
 const FALLBACK_DRAFTS_KEY = 'bozkiredu_sinav_drafts_fallback_v1';
 const FALLBACK_BANK_KEY = 'bozkiredu_sinav_bank_fallback_v1';
+const FALLBACK_A4_SHEETS_KEY = 'bozkiredu_sinav_a4_sheets_fallback_v1';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'pure-white',
@@ -76,6 +78,9 @@ function openDatabase(): Promise<IDBDatabase | null> {
         }
         if (!db.objectStoreNames.contains(STORE_BANK)) {
           db.createObjectStore(STORE_BANK, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_A4_SHEETS)) {
+          db.createObjectStore(STORE_A4_SHEETS, { keyPath: 'id' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -169,4 +174,13 @@ export async function loadQuestionBank(): Promise<Question[]> {
 
 export async function persistQuestionBank(questions: Question[]): Promise<void> {
   await replaceStoreAll(STORE_BANK, questions, FALLBACK_BANK_KEY);
+}
+
+export async function loadA4Sheets(): Promise<A4SheetPage[]> {
+  const sheets = await readStoreAll<A4SheetPage>(STORE_A4_SHEETS, FALLBACK_A4_SHEETS_KEY);
+  return sheets.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+export async function persistA4Sheets(sheets: A4SheetPage[]): Promise<void> {
+  await replaceStoreAll(STORE_A4_SHEETS, sheets, FALLBACK_A4_SHEETS_KEY);
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  A4SheetPage,
   AppSettings,
   BackupPayload,
   ExamDraft,
@@ -19,9 +20,11 @@ import {
 } from '../domain/scoring';
 import { generateNextSeed, normalizeSeed } from '../domain/shuffle';
 import {
+  loadA4Sheets,
   loadActiveDraftId,
   loadAllDrafts,
   loadQuestionBank,
+  persistA4Sheets,
   persistAllDrafts,
   persistQuestionBank,
   saveActiveDraftId,
@@ -44,6 +47,9 @@ const BackupModal = lazy(() =>
 );
 const AiAssistantModal = lazy(() =>
   import('./AiAssistantModal').then((m) => ({ default: m.AiAssistantModal })),
+);
+const A4CanvasWorkspace = lazy(() =>
+  import('./A4CanvasWorkspace').then((m) => ({ default: m.A4CanvasWorkspace })),
 );
 
 type ActiveModal = null | 'import' | 'bank' | 'ai' | 'backup';
@@ -113,6 +119,8 @@ export function StudioWorkspace({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+  const [workspaceMode, setWorkspaceMode] = useState<'exam' | 'a4-canvas'>('exam');
+  const [a4Pages, setA4Pages] = useState<A4SheetPage[]>([]);
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -134,7 +142,11 @@ export function StudioWorkspace({
   useEffect(() => {
     let active = true;
     (async () => {
-      const [savedDrafts, savedBank] = await Promise.all([loadAllDrafts(), loadQuestionBank()]);
+      const [savedDrafts, savedBank, savedA4] = await Promise.all([
+        loadAllDrafts(),
+        loadQuestionBank(),
+        loadA4Sheets(),
+      ]);
       if (!active) return;
 
       if (savedDrafts.length > 0) {
@@ -145,6 +157,9 @@ export function StudioWorkspace({
       }
       if (savedBank.length > 0) {
         setQuestionBank(savedBank);
+      }
+      if (savedA4.length > 0) {
+        setA4Pages(savedA4);
       }
       setHydrated(true);
     })();
@@ -166,6 +181,14 @@ export function StudioWorkspace({
     if (!hydrated) return;
     void persistQuestionBank(questionBank);
   }, [questionBank, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const handle = window.setTimeout(() => {
+      void persistA4Sheets(a4Pages);
+    }, 300);
+    return () => window.clearTimeout(handle);
+  }, [a4Pages, hydrated]);
 
   const handleLoadTemplate = useCallback(
     async (templateId: BuiltinTemplateId) => {
@@ -410,6 +433,10 @@ export function StudioWorkspace({
         scoreStatus={scoreStatus}
         settings={settings}
         bankCount={questionBank.length}
+        workspaceMode={workspaceMode}
+        onToggleWorkspaceMode={() =>
+          setWorkspaceMode((prev) => (prev === 'exam' ? 'a4-canvas' : 'exam'))
+        }
         onGoLanding={onGoLanding}
         onSelectDraft={setActiveDraftId}
         onOpenImport={() => setActiveModal('import')}
@@ -421,6 +448,23 @@ export function StudioWorkspace({
         onToggleLowRam={onToggleLowRam}
       />
 
+      {workspaceMode === 'a4-canvas' ? (
+        <Suspense
+          fallback={
+            <div className="notice-box" style={{ margin: '24px' }}>
+              A4 Kâğıt Düzenleyici yükleniyor...
+            </div>
+          }
+        >
+          <A4CanvasWorkspace
+            pages={a4Pages}
+            onChangePages={setA4Pages}
+            onPrint={() => window.print()}
+            onNotify={(msg) => showToast(msg)}
+          />
+        </Suspense>
+      ) : (
+        <>
       <div className="mobile-pane-tabs no-print" role="tablist" aria-label="Görünüm seçimi">
         <button
           type="button"
@@ -574,6 +618,8 @@ export function StudioWorkspace({
           }
         />
       </main>
+        </>
+      )}
 
       <Suspense fallback={null}>
         {activeModal === 'import' && (
